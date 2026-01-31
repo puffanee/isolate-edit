@@ -16,17 +16,22 @@ const activeSessions = new Map();
 function activate(context) {
     let disposable = vscode.commands.registerCommand("isolate-edit.start", () => __awaiter(this, void 0, void 0, function* () {
         const editor = vscode.window.activeTextEditor;
-        if (!editor) {
+        if (!editor)
             return;
-        }
         const selection = editor.selection;
         const text = editor.document.getText(selection);
         const language = editor.document.languageId;
         const originalUri = editor.document.uri;
-        if (text.length === 0) {
-            vscode.window.showWarningMessage("No text selected.");
+        if (text.trim().length === 0) {
+            vscode.window.showWarningMessage("Please select some code first.");
             return;
         }
+        const decorationType = vscode.window.createTextEditorDecorationType({
+            backgroundColor: new vscode.ThemeColor("editor.wordHighlightBackground"),
+            border: "1px dashed #777",
+            borderRadius: "2px",
+        });
+        editor.setDecorations(decorationType, [selection]);
         const newDoc = yield vscode.workspace.openTextDocument({
             content: text,
             language: language,
@@ -34,7 +39,7 @@ function activate(context) {
         activeSessions.set(newDoc.uri.toString(), {
             originalUri: originalUri,
             range: new vscode.Range(selection.start, selection.end),
-            sourceDoc: editor.document,
+            decoration: decorationType,
         });
         yield vscode.window.showTextDocument(newDoc, {
             viewColumn: vscode.ViewColumn.Beside,
@@ -55,11 +60,20 @@ function activate(context) {
                 const newEndLine = session.range.start.line + lineCount - 1;
                 const newEndChar = lineCount === 1 ? session.range.start.character + lastLineLen : lastLineLen;
                 session.range = new vscode.Range(session.range.start, new vscode.Position(newEndLine, newEndChar));
+                const originalEditor = vscode.window.visibleTextEditors.find((ed) => ed.document.uri.toString() === session.originalUri.toString());
+                if (originalEditor) {
+                    originalEditor.setDecorations(session.decoration, [session.range]);
+                }
             }
         }
     }));
     const closeListener = vscode.workspace.onDidCloseTextDocument((doc) => {
-        if (activeSessions.has(doc.uri.toString())) {
+        const session = activeSessions.get(doc.uri.toString());
+        if (session) {
+            const originalEditor = vscode.window.visibleTextEditors.find((ed) => ed.document.uri.toString() === session.originalUri.toString());
+            if (originalEditor) {
+                session.decoration.dispose();
+            }
             activeSessions.delete(doc.uri.toString());
         }
     });
