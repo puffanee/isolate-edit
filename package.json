@@ -1,0 +1,36 @@
+{
+     "name": "isolate-edit",
+     "displayName": "Isolate Selection Edit",
+     "description": "Edit selected code in a separate floating window/tab",
+     "version": "0.0.1",
+     "engines": {
+          "vscode": "^1.90.0"
+     },
+     "categories": [
+          "Other"
+     ],
+     "activationEvents": [],
+     "main": "./out/extension.js",
+     "contributes": {
+          "commands": [
+               {
+                    "command": "isolate-edit.start",
+                    "title": "Isolate Edit: Edit Selection in New Window"
+               }
+          ]
+     },
+     "scripts": {
+          "vscode:prepublish": "npm run compile",
+          "compile": "tsc -p ./",
+          "watch": "tsc -watch -p ./"
+     },
+     "repository": {
+          "type": "git",
+          "url": "https://github.com/puffanee/isolate-edit.git"
+     },
+     "devDependencies": {
+          "@types/vscode": "^1.90.0",
+          "@types/node": "20.x",
+          "typescript": "^5.4.5"
+     }
+}
